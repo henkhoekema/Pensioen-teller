@@ -41,19 +41,21 @@ Wil je alleen met de datum rekenen? Zet dan boven in de YAML `HoudRekeningMetTij
 De kaart berekent de tijd op basis van kalenderjaren en kalendermaanden. Daardoor wordt rekening gehouden met verschillende maandlengtes en schrikkeljaren.
 De berekening wordt automatisch bijgewerkt. Zodra de pensioendatum voorbij is, telt de kaart verder hoeveel tijd er sinds het pensioen verstreken is.
 
-## Licentie
+---
 
-Dit project is beschikbaar onder de Creative Commons
-Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+Licentie
 
-Je mag dit project gratis gebruiken, kopiëren, aanpassen en delen,
-mits je Henk Hoekema als oorspronkelijke maker vermeldt.
+Dit project is beschikbaar onder de Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
 
-Commercieel gebruik is niet toegestaan zonder voorafgaande
-schriftelijke toestemming.
+Je mag dit project gratis gebruiken, kopiëren, aanpassen en delen, mits de oorspronkelijke maker wordt vermeld.
+
+Commercieel gebruik is niet toegestaan zonder voorafgaande schriftelijke toestemming.
 
 Licentievoorwaarden:
 https://creativecommons.org/licenses/by-nc/4.0/
+
+
+
 
 
 
