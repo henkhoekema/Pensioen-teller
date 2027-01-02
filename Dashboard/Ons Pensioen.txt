@@ -1,0 +1,159 @@
+type: markdown
+content: >
+  {% set Titel = '🅿️ Ons pensioen' %} {% set HoudRekeningMetTijd = true %} {%
+  set lettergrootte_cijfers = 3 %} {% set lettergrootte_woorden = 1 %} {% set
+  kolombreedte = 100 %} {% set nu = now() %} {% set nu_ts = as_timestamp(nu) %}
+
+  {% set dagnamen = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag',
+  'Vrijdag', 'Zaterdag'] %} {% set maandnamen = ['januari', 'februari', 'maart',
+  'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober',
+  'november', 'december'] %}
+
+  {% macro pensioen(naam, datum_str) %}
+    {% if HoudRekeningMetTijd %}
+      {% set pensioen_tekst = datum_str %}
+    {% else %}
+      {% set pensioen_tekst = datum_str.split(' ')[0] ~ ' 00:00' %}
+    {% endif %}
+
+    {% set pensioen_lokaal = strptime(pensioen_tekst, '%d.%m.%Y %H:%M') %}
+    {% set pensioen_ts = as_timestamp(pensioen_lokaal) %}
+
+    {% set dag_nl = dagnamen[pensioen_lokaal.strftime('%w') | int] %}
+    {% set m_nl = maandnamen[pensioen_lokaal.month - 1] %}
+
+    {% if nu_ts < pensioen_ts %}
+      {% set begin = nu %}
+      {% set eind = pensioen_lokaal %}
+    {% else %}
+      {% set begin = pensioen_lokaal %}
+      {% set eind = nu %}
+    {% endif %}
+
+    {% set jaren = eind.year - begin.year %}
+    {% set maand = begin.month %}
+    {% set jaar = begin.year + jaren %}
+
+    {% set volgende_maand = strptime(
+      '%04d-%02d-01' | format(
+        jaar + (1 if maand == 12 else 0),
+        1 if maand == 12 else maand + 1
+      ), '%Y-%m-%d'
+    ) %}
+
+    {% set laatste_dag = (volgende_maand - timedelta(days=1)).day %}
+    {% set dag = [begin.day, laatste_dag] | min %}
+
+    {% set anker = strptime(
+      '%04d-%02d-%02d %02d:%02d:%02d' | format(
+        jaar, maand, dag, begin.hour, begin.minute, begin.second
+      ), '%Y-%m-%d %H:%M:%S'
+    ) %}
+
+    {% if as_timestamp(anker) > as_timestamp(eind) %}
+      {% set jaren = jaren - 1 %}
+    {% endif %}
+
+    {% set totaal = begin.month - 1 + jaren * 12 %}
+    {% set jaar = begin.year + totaal // 12 %}
+    {% set maand = totaal % 12 + 1 %}
+    {% set maanden = (eind.year - jaar) * 12 + eind.month - maand %}
+
+    {% set totaal = begin.month - 1 + jaren * 12 + maanden %}
+    {% set jaar = begin.year + totaal // 12 %}
+    {% set maand = totaal % 12 + 1 %}
+
+    {% set volgende_maand = strptime(
+      '%04d-%02d-01' | format(
+        jaar + (1 if maand == 12 else 0),
+        1 if maand == 12 else maand + 1
+      ), '%Y-%m-%d'
+    ) %}
+
+    {% set laatste_dag = (volgende_maand - timedelta(days=1)).day %}
+    {% set dag = [begin.day, laatste_dag] | min %}
+
+    {% set anker = strptime(
+      '%04d-%02d-%02d %02d:%02d:%02d' | format(
+        jaar, maand, dag, begin.hour, begin.minute, begin.second
+      ), '%Y-%m-%d %H:%M:%S'
+    ) %}
+
+    {% if as_timestamp(anker) > as_timestamp(eind) %}
+      {% set maanden = maanden - 1 %}
+    {% endif %}
+
+    {% set totaal = begin.month - 1 + jaren * 12 + maanden %}
+    {% set jaar = begin.year + totaal // 12 %}
+    {% set maand = totaal % 12 + 1 %}
+
+    {% set volgende_maand = strptime(
+      '%04d-%02d-01' | format(
+        jaar + (1 if maand == 12 else 0),
+        1 if maand == 12 else maand + 1
+      ), '%Y-%m-%d'
+    ) %}
+
+    {% set laatste_dag = (volgende_maand - timedelta(days=1)).day %}
+    {% set dag = [begin.day, laatste_dag] | min %}
+
+    {% set anker = strptime(
+      '%04d-%02d-%02d %02d:%02d:%02d' | format(
+        jaar, maand, dag, begin.hour, begin.minute, begin.second
+      ), '%Y-%m-%d %H:%M:%S'
+    ) %}
+
+    {% set resterend = (as_timestamp(eind) - as_timestamp(anker)) | int %}
+    {% set dagen = resterend // 86400 %}
+    {% set uren = (resterend % 86400) // 3600 %}
+    {% set minuten = (resterend % 3600) // 60 %}
+
+    <font size="{{ lettergrootte_cijfers }}">{{ naam }}</font>
+
+    <font size=2>{{ dag_nl }}, {{ pensioen_lokaal.day }} {{ m_nl }} {{ pensioen_lokaal.year }}</font>
+
+    <font size=2>
+    {% if nu.date() < pensioen_lokaal.date() %}
+      Nog even geduld, je pensioen komt eraan!
+    {% elif nu.date() == pensioen_lokaal.date() %}
+      Vandaag is de dag dat je van je pensioen kan gaan genieten!
+    {% else %}
+      Geniet van je pensioen!
+    {% endif %}
+    </font>
+
+    <table border="0" cellpadding="0">
+      <tr>
+        <td width="{{ kolombreedte }}"><center><font size="{{ lettergrootte_cijfers }}">{{ jaren }}</font></center></td>
+        <td width="{{ kolombreedte }}"><center><font size="{{ lettergrootte_cijfers }}">{{ maanden }}</font></center></td>
+        <td width="{{ kolombreedte }}"><center><font size="{{ lettergrootte_cijfers }}">{{ dagen }}</font></center></td>
+        <td width="{{ kolombreedte }}"><center><font size="{{ lettergrootte_cijfers }}">{{ uren }}</font></center></td>
+        <td width="{{ kolombreedte }}"><center><font size="{{ lettergrootte_cijfers }}">{{ minuten }}</font></center></td>
+      </tr>
+      <tr>
+        <td><center><font size="{{ lettergrootte_woorden }}">Jaren</font></center></td>
+        <td><center><font size="{{ lettergrootte_woorden }}">Maanden</font></center></td>
+        <td><center><font size="{{ lettergrootte_woorden }}">Dagen</font></center></td>
+        <td><center><font size="{{ lettergrootte_woorden }}">Uren</font></center></td>
+        <td><center><font size="{{ lettergrootte_woorden }}">Minuten</font></center></td>
+      </tr>
+    </table>
+  {% endmacro %}
+
+  <font size="{{ lettergrootte_cijfers }}">{{ Titel }}</font>
+
+  {{ pensioen('Persoon1', '12.04.2026 00:00') }}
+
+  <br>
+
+  {{ pensioen('Persoon2', '04.10.2025 00:00') }}
+card_mod:
+  style: |
+    ha-card {
+      font-size: 10px;
+      box-shadow: none;
+    }
+
+
+
+
